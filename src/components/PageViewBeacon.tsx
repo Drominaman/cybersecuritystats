@@ -27,6 +27,9 @@ export default function PageViewBeacon() {
     // The query string can carry search terms and identifiers. The path is all
     // the "which pages get read" question needs.
     const params = new URLSearchParams({ p: pathname, v: '2' })
+    // Browsers driven by automation (Puppeteer, Playwright, Selenium) say so
+    // here; the counter files those views under bots.
+    if (navigator.webdriver) params.set('w', '1')
 
     // document.referrer keeps its first value through client-side navigation,
     // so sending it on every view credited each page of a visit to the site
