@@ -11,13 +11,21 @@ import { fileURLToPath } from 'url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = join(__dirname, '..', 'src', 'data', 'generated')
 
+// The public (anon) key can no longer read the statistics: the database is
+// closed to it, so that nobody can pull the whole table with a key that ships
+// in a browser. This build reads with the server-only key, which is set on
+// Netlify for builds only and never reaches the browser.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY')
+  console.error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY')
   process.exit(1)
 }
+
+// A build that reads far fewer statistics than the site holds must fail, so
+// the last good deploy stays live, rather than publish an empty site.
+const MIN_STATS = 10000
 
 const supabase = createClient(supabaseUrl, supabaseKey)
 
@@ -180,6 +188,10 @@ async function main() {
   console.log('Fetching all stats from Supabase...')
   const stats = await fetchAllStats()
   console.log(`Total: ${stats.length} stats`)
+  if (stats.length < MIN_STATS) {
+    console.error(`Only ${stats.length} statistics came back (expected at least ${MIN_STATS}). Refusing to build.`)
+    process.exit(1)
+  }
 
   const merged = normalizePublishers(stats)
   console.log(`Normalized publisher names (${merged} had multiple spellings)`)
