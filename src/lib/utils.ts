@@ -1,8 +1,14 @@
+/** Addresses published with a spelling mistake. They stay as they are after the name is corrected. */
+const KEPT_ADDRESSES: Record<string, string> = {
+  '2026-business-impact-report': '2026-business-impact-repor',
+}
+
 export function slugify(text: string): string {
-  return text
+  const slug = text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
+  return KEPT_ADDRESSES[slug] ?? slug
 }
 
 export function formatDate(dateStr: string): string {

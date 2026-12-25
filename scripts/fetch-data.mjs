@@ -199,6 +199,11 @@ async function main() {
   const mergedReports = normalizeReportNames(stats)
   console.log(`Normalized report titles (${mergedReports} had multiple spellings)`)
 
+  // Names misspelt in the feed. The page keeps its address: see KEPT_ADDRESSES in src/lib/utils.ts.
+  for (const stat of stats) {
+    if (stat.source_name === '2026 Business Impact Repor') stat.source_name = '2026 Business Impact Report'
+  }
+
   const badDates = dropImplausibleDates(stats)
   if (badDates.length) {
     console.log(`Dropped ${badDates.length} mistyped publication dates (fix these at source):`)
